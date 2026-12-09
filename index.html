@@ -1,1 +1,980 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GEN+ Beauty & Biohacking | Calculadora de Reconstituição e Doses em UI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- Configuração do Tailwind para temas e fontes -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        gen: {
+                            cyan: '#38bdf8',
+                            glow: '#0ea5e9',
+                            dark: '#060c14',
+                            card: '#0c1524',
+                            border: '#1e293b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos customizados de fundo tecnológico sutil e transições suaves */
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .tech-bg-dark {
+            background-color: #060c14;
+            background-image: 
+                radial-gradient(circle at 18% 15%, rgba(14, 165, 233, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+                linear-gradient(rgba(30, 41, 59, 0.25) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+        }
+        .tech-bg-light {
+            background-color: #f1f5f9;
+            background-image: 
+                radial-gradient(circle at 15% 10%, rgba(14, 165, 233, 0.08) 0%, transparent 45%),
+                linear-gradient(rgba(203, 213, 225, 0.4) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(203, 213, 225, 0.4) 1px, transparent 1px);
+            background-size: 100% 100%, 36px 36px, 36px 36px;
+        }
+        .logo-metallic {
+            background: linear-gradient(180deg, #e0f2fe 0%, #38bdf8 50%, #0284c7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 10px rgba(56, 189, 248, 0.35));
+        }
+        html:not(.dark) .logo-metallic {
+            background: linear-gradient(180deg, #0369a1 0%, #0284c7 55%, #0c4a6e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: none;
+        }
+        /* Remoção de setas padrão dos inputs numéricos para estética limpa */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        /* Transição suave para o líquido e êmbolo da seringa SVG */
+        #syringe-liquid, #syringe-plunger-group {
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        /* Transição suave de rotação do tambor numérico e botão da caneta descartável */
+        #pen-dial-strip, #pen-knurl-lines, #pen-push-button {
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+    </style>
+</head>
+<body class="tech-bg-dark text-slate-100 min-h-screen flex flex-col justify-between antialiased selection:bg-sky-500 selection:text-white">
 
+    <!-- Cabeçalho Institucional GEN+ -->
+    <header class="w-full border-b border-slate-200/80 dark:border-slate-800/90 bg-white/80 dark:bg-gen-card/85 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <!-- Ícone DNA / Biohacking SVG -->
+                <div class="w-10 h-10 rounded-xl bg-sky-500/10 dark:bg-sky-400/15 border border-sky-500/30 flex items-center justify-center text-sky-600 dark:text-sky-400 shadow-sm">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 15c6.667-6 13.333 0 20-6"/>
+                        <path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"/>
+                        <path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"/>
+                        <path d="m17 6-2.5-2.5"/>
+                        <path d="m14 8-1-1"/>
+                        <path d="m7 18 2.5 2.5"/>
+                        <path d="m3.5 14.5.5.5"/>
+                        <path d="m20 9 .5.5"/>
+                        <path d="m6.5 12.5 1 1"/>
+                        <path d="m16.5 10.5 1 1"/>
+                        <path d="m10 16 1.5 1.5"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="text-2xl font-extrabold tracking-tight logo-metallic">GEN+</span>
+                        <span class="text-[11px] font-bold tracking-widest uppercase text-slate-500 dark:text-slate-400">Beauty &amp; Biohacking</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 font-medium">Calculadora de Reconstituição &amp; Doses em UI</p>
+                </div>
+            </div>
+
+            <!-- Controles de Tema e Cópia -->
+            <div class="flex items-center gap-2">
+                <button id="btn-reset" type="button" title="Restaurar valores padrão" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800/90 dark:hover:bg-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    <span>Limpar</span>
+                </button>
+                <button id="btn-theme" type="button" aria-label="Alternar tema claro ou escuro" class="px-3 py-2 rounded-xl text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:hover:bg-sky-500/25 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30 transition flex items-center gap-1.5">
+                    <span id="theme-icon">☀️</span>
+                    <span id="theme-label">Modo Claro</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-grow">
+        
+        <!-- Grid Principal: Coluna Esquerda (Entradas) | Coluna Direita (Resultados + Seringa & Caneta + Tabela) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- COLUNA ESQUERDA: Parâmetros de Cálculo (7 colunas no desktop) -->
+            <section class="lg:col-span-7 space-y-5">
+
+                <!-- 1. Seleção de Seringa de Insulina -->
+                <div class="rounded-2xl bg-white dark:bg-gen-card border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-3.5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-sky-500 text-white text-xs font-bold flex items-center justify-center">1</span>
+                            <h2 class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">Capacidade da Seringa de Insulina</h2>
+                        </div>
+                        <span class="text-xs font-mono text-sky-600 dark:text-sky-400 font-semibold">1 mL = 100 UI</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3" role="group" aria-label="Seleção de seringa">
+                        <button type="button" data-syringe="30" class="syringe-btn p-3 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 bg-slate-50 dark:bg-slate-900/70 border-slate-200 dark:border-slate-700/80 hover:border-sky-400">
+                            <span class="text-base sm:text-lg font-extrabold text-slate-800 dark:text-white">0,3 mL</span>
+                            <span class="text-xs font-mono font-semibold text-sky-600 dark:text-sky-400">30 UI</span>
+                        </button>
+                        <button type="button" data-syringe="50" class="syringe-btn p-3 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 bg-slate-50 dark:bg-slate-900/70 border-slate-200 dark:border-slate-700/80 hover:border-sky-400">
+                            <span class="text-base sm:text-lg font-extrabold text-slate-800 dark:text-white">0,5 mL</span>
+                            <span class="text-xs font-mono font-semibold text-sky-600 dark:text-sky-400">50 UI</span>
+                        </button>
+                        <button type="button" data-syringe="100" class="syringe-btn active p-3 rounded-xl border-2 text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 bg-sky-50/90 dark:bg-sky-500/15 border-sky-500 shadow-sm shadow-sky-500/10">
+                            <span class="text-base sm:text-lg font-extrabold text-sky-700 dark:text-sky-300">1,0 mL</span>
+                            <span class="text-xs font-mono font-bold text-sky-600 dark:text-sky-400">100 UI</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Quantidade Total no Frasco -->
+                <div class="rounded-2xl bg-white dark:bg-gen-card border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-sky-500 text-white text-xs font-bold flex items-center justify-center">2</span>
+                            <label for="vial-amount" class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">Quantidade Total no Frasco</label>
+                        </div>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">Ex: 15 mg, 40 mg, 120 mg</span>
+                    </div>
+
+                    <div class="flex rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/20 bg-slate-50 dark:bg-slate-900/90">
+                        <input id="vial-amount" type="number" inputmode="decimal" step="any" min="0" value="15" placeholder="Ex: 15" class="w-full px-4 py-3 text-lg font-mono font-bold bg-transparent text-slate-900 dark:text-white focus:outline-none">
+                        <select id="vial-unit" aria-label="Unidade do frasco" class="px-3.5 py-3 bg-slate-200/80 dark:bg-slate-800 text-slate-800 dark:text-sky-300 font-bold text-sm border-l border-slate-300 dark:border-slate-700 focus:outline-none cursor-pointer">
+                            <option value="mg" selected>mg</option>
+                            <option value="mcg">mcg</option>
+                        </select>
+                    </div>
+
+                    <!-- Atalhos Rápidos do Frasco -->
+                    <div class="mt-3">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1.5">Atalhos comuns (mg):</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" data-vial="5" data-unit="mg" class="preset-vial px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">5 mg</button>
+                            <button type="button" data-vial="10" data-unit="mg" class="preset-vial px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">10 mg</button>
+                            <button type="button" data-vial="15" data-unit="mg" class="preset-vial px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-sky-500 text-white transition">15 mg</button>
+                            <button type="button" data-vial="30" data-unit="mg" class="preset-vial px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">30 mg</button>
+                            <button type="button" data-vial="40" data-unit="mg" class="preset-vial px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">40 mg</button>
+                            <button type="button" data-vial="60" data-unit="mg" class="preset-vial px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">60 mg</button>
+                            <button type="button" data-vial="90" data-unit="mg" class="preset-vial px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">90 mg</button>
+                            <button type="button" data-vial="120" data-unit="mg" class="preset-vial px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">120 mg</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Volume de Diluente (Água Bacteriostática) -->
+                <div class="rounded-2xl bg-white dark:bg-gen-card border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-sky-500 text-white text-xs font-bold flex items-center justify-center">3</span>
+                            <label for="diluent-ml" class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">Volume de Diluente Adicionado</label>
+                        </div>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">Água Bacteriostática (mL)</span>
+                    </div>
+
+                    <div class="flex rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/20 bg-slate-50 dark:bg-slate-900/90">
+                        <input id="diluent-ml" type="number" inputmode="decimal" step="any" min="0" value="3" placeholder="Ex: 3" class="w-full px-4 py-3 text-lg font-mono font-bold bg-transparent text-slate-900 dark:text-white focus:outline-none">
+                        <span class="px-4 py-3 bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-bold text-sm border-l border-slate-300 dark:border-slate-700 flex items-center">mL</span>
+                    </div>
+
+                    <!-- Atalhos Rápidos de Diluente -->
+                    <div class="mt-3">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1.5">Atalhos de diluição:</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" data-diluent="1" class="preset-diluent px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">1 mL</button>
+                            <button type="button" data-diluent="1.5" class="preset-diluent px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">1,5 mL</button>
+                            <button type="button" data-diluent="2" class="preset-diluent px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">2 mL</button>
+                            <button type="button" data-diluent="2.5" class="preset-diluent px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">2,5 mL</button>
+                            <button type="button" data-diluent="3" class="preset-diluent px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-sky-500 text-white transition">3 mL</button>
+                            <button type="button" data-diluent="5" class="preset-diluent px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">5 mL</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Dose Desejada por Aplicação -->
+                <div class="rounded-2xl bg-white dark:bg-gen-card border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-sky-500 text-white text-xs font-bold flex items-center justify-center">4</span>
+                            <label for="desired-dose" class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">Dose Desejada por Aplicação</label>
+                        </div>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">Em mg ou mcg</span>
+                    </div>
+
+                    <div class="flex rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/20 bg-slate-50 dark:bg-slate-900/90">
+                        <input id="desired-dose" type="number" inputmode="decimal" step="any" min="0" value="2.5" placeholder="Ex: 2,5" class="w-full px-4 py-3 text-lg font-mono font-bold bg-transparent text-slate-900 dark:text-white focus:outline-none">
+                        <select id="dose-unit" aria-label="Unidade da dose desejada" class="px-3.5 py-3 bg-slate-200/80 dark:bg-slate-800 text-slate-800 dark:text-sky-300 font-bold text-sm border-l border-slate-300 dark:border-slate-700 focus:outline-none cursor-pointer">
+                            <option value="mg" selected>mg</option>
+                            <option value="mcg">mcg</option>
+                        </select>
+                    </div>
+
+                    <!-- Atalhos Rápidos de Dose -->
+                    <div class="mt-3 space-y-2">
+                        <div>
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1.5">Doses comuns em mg:</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" data-dose="0.25" data-unit="mg" class="preset-dose px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">0,25 mg</button>
+                                <button type="button" data-dose="0.5" data-unit="mg" class="preset-dose px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">0,5 mg</button>
+                                <button type="button" data-dose="1" data-unit="mg" class="preset-dose px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">1 mg</button>
+                                <button type="button" data-dose="2.5" data-unit="mg" class="preset-dose px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-sky-500 text-white transition">2,5 mg</button>
+                                <button type="button" data-dose="5" data-unit="mg" class="preset-dose px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">5 mg</button>
+                                <button type="button" data-dose="7.5" data-unit="mg" class="preset-dose px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">7,5 mg</button>
+                                <button type="button" data-dose="10" data-unit="mg" class="preset-dose px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">10 mg</button>
+                                <button type="button" data-dose="12.5" data-unit="mg" class="preset-dose px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">12,5 mg</button>
+                                <button type="button" data-dose="15" data-unit="mg" class="preset-dose px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">15 mg</button>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1.5">Doses comuns em mcg:</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" data-dose="100" data-unit="mcg" class="preset-dose px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">100 mcg</button>
+                                <button type="button" data-dose="250" data-unit="mcg" class="preset-dose px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">250 mcg</button>
+                                <button type="button" data-dose="500" data-unit="mcg" class="preset-dose px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">500 mcg</button>
+                                <button type="button" data-dose="1000" data-unit="mcg" class="preset-dose px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition">1000 mcg</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- COLUNA DIREITA: Resultados em Tempo Real, Seringa & Caneta Lado a Lado e Tabela (5 colunas no desktop) -->
+            <section class="lg:col-span-5 space-y-4">
+
+                <!-- Card Principal de Resultado -->
+                <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-[#0b192c] to-[#081322] dark:from-[#0c1a2e] dark:via-[#091424] dark:to-[#060d18] text-white border border-sky-500/40 p-4 sm:p-5 shadow-xl shadow-sky-950/20 relative overflow-hidden">
+                    <!-- Brilho ciano sutil -->
+                    <div class="absolute -top-16 -right-16 w-44 h-44 bg-sky-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                    <div class="flex items-center justify-between mb-2.5 relative z-10">
+                        <span class="text-xs font-bold uppercase tracking-widest text-sky-400">Resultado da Aplicação</span>
+                        <button id="btn-copy-result" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-sky-200 transition flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                            <span id="copy-label">Copiar</span>
+                        </button>
+                    </div>
+
+                    <!-- Destaque Principal Compacto: UI a aspirar -->
+                    <div class="bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-center mb-3 relative z-10">
+                        <p class="text-[11px] text-slate-300 font-medium">Aspirar na seringa ou girar na caneta até:</p>
+                        <div class="flex items-baseline justify-center gap-2 my-0.5">
+                            <span id="res-ui" class="text-3xl sm:text-4xl font-extrabold font-mono text-sky-400 tracking-tight">50</span>
+                            <span class="text-lg sm:text-xl font-bold text-sky-200">UI</span>
+                        </div>
+                        <p id="res-ml-sub" class="text-[11px] font-mono text-slate-300">Equivalente a <strong class="text-white">0,50 mL</strong></p>
+                    </div>
+
+                    <!-- Alerta de Capacidade Excedida (oculto por padrão) -->
+                    <div id="syringe-warning" class="hidden mb-3 p-2.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[11px] flex items-start gap-2 relative z-10">
+                        <svg class="w-4 h-4 text-amber-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                        <div>
+                            <p class="font-bold text-amber-300">Dose ultrapassa a seringa selecionada!</p>
+                            <p id="warning-detail" class="mt-0.5 leading-snug">A dose exige mais UI do que a capacidade desta seringa.</p>
+                        </div>
+                    </div>
+
+                    <!-- Representação Visual Compacta: Seringa em cima e Caneta Descartável logo abaixo, sem precisar rolar -->
+                    <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5 mb-3 relative z-10 space-y-2">
+                        <!-- 1. Seringa de Insulina -->
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                                <span class="font-semibold text-slate-300">Visualização da Seringa (<span id="svg-syringe-cap">100 UI</span>)</span>
+                                <span id="svg-fill-pct" class="font-mono text-sky-400 font-semibold">50% da capacidade</span>
+                            </div>
+                            <div class="w-full">
+                                <svg id="syringe-svg" viewBox="0 0 440 70" class="w-full h-auto select-none" role="img" aria-label="Ilustração graduada da seringa de insulina">
+                                    <defs>
+                                        <linearGradient id="liquidGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.88"/>
+                                            <stop offset="50%" stop-color="#0ea5e9" stop-opacity="0.78"/>
+                                            <stop offset="100%" stop-color="#0284c7" stop-opacity="0.92"/>
+                                        </linearGradient>
+                                        <linearGradient id="liquidWarnGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.9"/>
+                                            <stop offset="100%" stop-color="#d97706" stop-opacity="0.9"/>
+                                        </linearGradient>
+                                        <linearGradient id="barrelGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16"/>
+                                            <stop offset="40%" stop-color="#ffffff" stop-opacity="0.04"/>
+                                            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.12"/>
+                                        </linearGradient>
+                                    </defs>
+
+                                    <!-- Agulha (esquerda) -->
+                                    <line x1="12" y1="29" x2="52" y2="29" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+                                    <!-- Canhão da agulha (laranja padrão insulina) -->
+                                    <rect x="52" y="23" width="16" height="12" rx="2" fill="#f97316"/>
+                                    <rect x="68" y="19" width="8" height="20" rx="2" fill="#ea580c"/>
+
+                                    <!-- Corpo / Cilindro da Seringa -->
+                                    <rect x="76" y="11" width="260" height="36" rx="4" fill="url(#barrelGrad)" stroke="#64748b" stroke-width="1.8"/>
+
+                                    <!-- Líquido preenchido dentro do cilindro -->
+                                    <rect id="syringe-liquid" x="77" y="12.5" width="130" height="33" rx="2" fill="url(#liquidGrad)"/>
+
+                                    <!-- Grupo do Êmbolo -->
+                                    <g id="syringe-plunger-group" transform="translate(207, 0)">
+                                        <rect x="0" y="12.5" width="11" height="33" rx="2" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+                                        <line x1="4" y1="13" x2="4" y2="45" stroke="#64748b" stroke-width="1"/>
+                                        <rect x="11" y="24" width="98" height="10" fill="#cbd5e1" fill-opacity="0.85"/>
+                                        <rect x="109" y="13" width="7" height="32" rx="3" fill="#e2e8f0"/>
+                                    </g>
+
+                                    <!-- Aba de apoio dos dedos -->
+                                    <rect x="334" y="4" width="7" height="50" rx="3" fill="#94a3b8"/>
+
+                                    <!-- Camada onde o JS desenha as marcações de escala (UI) -->
+                                    <g id="syringe-ticks"></g>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- 2. Caneta Descartável de Insulina (logo abaixo da seringa, visível sem scroll) -->
+                        <div class="pt-2 border-t border-slate-800/80">
+                            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                                <span class="font-semibold text-slate-300">Caneta Descartável de Insulina (3 mL)</span>
+                                <span id="svg-pen-clicks" class="font-mono text-sky-400 font-semibold">50 UI (50 cliques)</span>
+                            </div>
+                            <div class="w-full">
+                                <svg id="pen-svg" viewBox="0 0 440 60" class="w-full h-auto select-none" role="img" aria-label="Ilustração de caneta descartável de insulina mostrando cliques e UI">
+                                    <defs>
+                                        <linearGradient id="dispPenBody" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" stop-color="#f8fafc"/>
+                                            <stop offset="35%" stop-color="#e2e8f0"/>
+                                            <stop offset="80%" stop-color="#cbd5e1"/>
+                                            <stop offset="100%" stop-color="#94a3b8"/>
+                                        </linearGradient>
+                                        <linearGradient id="dispPenBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" stop-color="#38bdf8"/>
+                                            <stop offset="40%" stop-color="#0284c7"/>
+                                            <stop offset="85%" stop-color="#0369a1"/>
+                                            <stop offset="100%" stop-color="#075985"/>
+                                        </linearGradient>
+                                        <linearGradient id="dispPenDrum" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" stop-color="#94a3b8"/>
+                                            <stop offset="22%" stop-color="#f8fafc"/>
+                                            <stop offset="50%" stop-color="#ffffff"/>
+                                            <stop offset="78%" stop-color="#f1f5f9"/>
+                                            <stop offset="100%" stop-color="#64748b"/>
+                                        </linearGradient>
+                                        <linearGradient id="dispCartridge" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.32"/>
+                                            <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.14"/>
+                                            <stop offset="100%" stop-color="#0284c7" stop-opacity="0.28"/>
+                                        </linearGradient>
+                                        <clipPath id="dispDialClip">
+                                            <rect x="304" y="8" width="52" height="32" rx="5"/>
+                                        </clipPath>
+                                        <clipPath id="dispKnurlClip">
+                                            <rect x="378" y="7" width="38" height="34" rx="5"/>
+                                        </clipPath>
+                                    </defs>
+
+                                    <!-- Agulha curta da caneta (esquerda) -->
+                                    <line x1="12" y1="24" x2="38" y2="24" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round"/>
+                                    <rect x="38" y="19" width="11" height="10" rx="2" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+                                    <rect x="49" y="15" width="9" height="18" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+
+                                    <!-- Reservatório transparente de insulina (3 mL / 300 UI) -->
+                                    <path d="M58 15 L72 10 L172 10 L172 38 L72 38 L58 33 Z" fill="url(#dispCartridge)" stroke="#64748b" stroke-width="1.5"/>
+                                    <rect x="72" y="12" width="88" height="24" rx="2" fill="#0ea5e9" fill-opacity="0.36"/>
+                                    <rect x="160" y="11.5" width="10" height="25" rx="2" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+                                    <text x="116" y="27" text-anchor="middle" fill="#e0f2fe" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">3 mL / 300 UI</text>
+
+                                    <!-- Colar azul da caneta descartável -->
+                                    <rect x="172" y="7" width="14" height="34" rx="2" fill="url(#dispPenBlue)"/>
+
+                                    <!-- Corpo branco/prata da caneta descartável -->
+                                    <rect x="186" y="6" width="184" height="36" rx="5" fill="url(#dispPenBody)" stroke="#64748b" stroke-width="1.5"/>
+                                    <rect x="186" y="6" width="106" height="7" rx="2" fill="url(#dispPenBlue)"/>
+                                    <text x="195" y="24" fill="#0f172a" font-family="Inter, sans-serif" font-size="9" font-weight="800" letter-spacing="0.4">CANETA INSULINA</text>
+                                    <text x="195" y="35" fill="#0369a1" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">1 clique = 1 UI</text>
+
+                                    <!-- Janela do Visor Giratório de UI (centro y=24) -->
+                                    <rect x="301" y="5" width="58" height="38" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1.8"/>
+                                    <rect x="304" y="8" width="52" height="32" rx="5" fill="url(#dispPenDrum)"/>
+
+                                    <!-- Tira numérica giratória (animada via translateY pelo JS) -->
+                                    <g clip-path="url(#dispDialClip)">
+                                        <g id="pen-dial-strip" transform="translate(0, 0)"></g>
+                                        <rect x="304" y="8" width="52" height="8" fill="#0f172a" fill-opacity="0.3" pointer-events="none"/>
+                                        <rect x="304" y="32" width="52" height="8" fill="#0f172a" fill-opacity="0.3" pointer-events="none"/>
+                                    </g>
+
+                                    <!-- Ponteiros vermelhos de leitura exata (y=24) -->
+                                    <polygon points="297,19 306,24 297,29" fill="#ef4444"/>
+                                    <polygon points="363,19 354,24 363,29" fill="#ef4444"/>
+                                    <line x1="305" y1="24" x2="355" y2="24" stroke="#ef4444" stroke-width="1" stroke-opacity="0.35"/>
+
+                                    <!-- Botão Seletor / Injetor Azul Traseiro -->
+                                    <g id="pen-push-button" transform="translate(0, 0)">
+                                        <rect x="370" y="11" width="8" height="26" fill="#94a3b8"/>
+                                        <rect x="378" y="7" width="38" height="34" rx="5" fill="url(#dispPenBlue)" stroke="#0284c7" stroke-width="1.2"/>
+                                        <g clip-path="url(#dispKnurlClip)">
+                                            <g id="pen-knurl-lines" transform="translate(0, 0)">
+                                                <line x1="380" y1="2" x2="414" y2="2" stroke="#e0f2fe" stroke-width="1.5" stroke-opacity="0.5"/>
+                                                <line x1="380" y1="10" x2="414" y2="10" stroke="#082f49" stroke-width="2" stroke-opacity="0.6"/>
+                                                <line x1="380" y1="18" x2="414" y2="18" stroke="#e0f2fe" stroke-width="1.5" stroke-opacity="0.5"/>
+                                                <line x1="380" y1="26" x2="414" y2="26" stroke="#082f49" stroke-width="2" stroke-opacity="0.6"/>
+                                                <line x1="380" y1="34" x2="414" y2="34" stroke="#e0f2fe" stroke-width="1.5" stroke-opacity="0.5"/>
+                                                <line x1="380" y1="42" x2="414" y2="42" stroke="#082f49" stroke-width="2" stroke-opacity="0.6"/>
+                                                <line x1="380" y1="50" x2="414" y2="50" stroke="#e0f2fe" stroke-width="1.5" stroke-opacity="0.5"/>
+                                                <line x1="380" y1="58" x2="414" y2="58" stroke="#082f49" stroke-width="2" stroke-opacity="0.6"/>
+                                            </g>
+                                        </g>
+                                        <rect x="416" y="11" width="6" height="26" rx="3" fill="#cbd5e1"/>
+                                    </g>
+
+                                    <!-- Legenda inferior -->
+                                    <text x="116" y="53" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600">ESCALA 0–60 UI</text>
+                                    <text x="330" y="53" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">VISOR UI</text>
+                                    <text x="397" y="53" text-anchor="middle" fill="#94a3b8" font-family="Inter, sans-serif" font-size="8" font-weight="600">GIRAR ↻</text>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grid Secundário de Métricas -->
+                    <div class="grid grid-cols-3 gap-2 text-center relative z-10">
+                        <div class="bg-white/5 border border-white/10 rounded-xl p-2">
+                            <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Volume (mL)</span>
+                            <span id="res-ml" class="text-sm font-mono font-bold text-white mt-0.5 block">0,50 mL</span>
+                        </div>
+                        <div class="bg-white/5 border border-white/10 rounded-xl p-2">
+                            <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Concentração</span>
+                            <span id="res-conc" class="text-sm font-mono font-bold text-sky-300 mt-0.5 block">5 mg/mL</span>
+                            <span id="res-conc-mcg" class="text-[10px] font-mono text-slate-400 block">5.000 mcg/mL</span>
+                        </div>
+                        <div class="bg-white/5 border border-white/10 rounded-xl p-2">
+                            <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Rendimento</span>
+                            <span id="res-doses" class="text-sm font-mono font-bold text-emerald-400 mt-0.5 block">6 doses</span>
+                            <span id="res-doses-sub" class="text-[10px] text-slate-400 block">por frasco</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabela Rápida de Referência do Frasco Atual -->
+                <div class="rounded-2xl bg-white dark:bg-gen-card border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Tabela de Referência desta Diluição</h3>
+                        <span class="text-[11px] font-mono text-sky-600 dark:text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-md font-semibold" id="table-conc-badge">5 mg/mL</span>
+                    </div>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-100 dark:bg-slate-900/90 text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                                    <th class="py-2.5 px-3 font-bold">Seringa (UI)</th>
+                                    <th class="py-2.5 px-3 font-bold">Volume</th>
+                                    <th class="py-2.5 px-3 font-bold">Dose (mg)</th>
+                                    <th class="py-2.5 px-3 font-bold">Dose (mcg)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reference-table-body" class="divide-y divide-slate-200 dark:divide-slate-800 font-mono">
+                                <!-- Preenchido dinamicamente via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+
+        <!-- Aviso Informativo Discreto -->
+        <div class="mt-8 rounded-2xl bg-white/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 p-4 flex items-start gap-3 text-xs text-slate-600 dark:text-slate-400">
+            <svg class="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <p class="leading-relaxed">
+                <strong>Aviso Informativo:</strong> Esta calculadora é uma ferramenta exclusivamente educativa e de apoio matemático para conversão de volume e concentração em seringas graduadas (escala U-100, onde 100 UI = 1,0 mL) e canetas de insulina (1 clique = 1 UI). Ela não constitui prescrição, recomendação terapêutica ou diagnóstico e não substitui a orientação de um médico ou profissional de saúde habilitado.
+            </p>
+        </div>
+    </main>
+
+    <!-- Rodapé Institucional GEN+ -->
+    <footer class="w-full border-t border-slate-200 dark:border-slate-800/90 bg-white/80 dark:bg-gen-card/90 py-4 px-4 sm:px-6 mt-6">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-2">
+                <span class="font-extrabold text-slate-800 dark:text-sky-400">GEN+</span>
+                <span>Beauty &amp; Biohacking</span>
+                <span>•</span>
+                <span>@gen.biohacking</span>
+            </div>
+            <div>Precisão matemática para protocolos e reconstituição</div>
+        </div>
+    </footer>
+
+    <!-- Lógica Completa da Calculadora -->
+    <script>
+        (function () {
+            'use strict';
+
+            // Estado central da aplicação
+            const state = {
+                syringeMaxUI: 100,   // 30, 50 ou 100 UI
+                vialAmount: 15,      // Quantidade no frasco
+                vialUnit: 'mg',      // 'mg' ou 'mcg'
+                diluentMl: 3,        // Volume de água bacteriostática (mL)
+                desiredDose: 2.5,    // Dose desejada
+                doseUnit: 'mg'       // 'mg' ou 'mcg'
+            };
+
+            // Referências dos elementos do DOM
+            const els = {
+                vialAmount: document.getElementById('vial-amount'),
+                vialUnit: document.getElementById('vial-unit'),
+                diluentMl: document.getElementById('diluent-ml'),
+                desiredDose: document.getElementById('desired-dose'),
+                doseUnit: document.getElementById('dose-unit'),
+                syringeBtns: document.querySelectorAll('.syringe-btn'),
+                presetVialBtns: document.querySelectorAll('.preset-vial'),
+                presetDiluentBtns: document.querySelectorAll('.preset-diluent'),
+                presetDoseBtns: document.querySelectorAll('.preset-dose'),
+                resUi: document.getElementById('res-ui'),
+                resMlSub: document.getElementById('res-ml-sub'),
+                resMl: document.getElementById('res-ml'),
+                resConc: document.getElementById('res-conc'),
+                resConcMcg: document.getElementById('res-conc-mcg'),
+                resDoses: document.getElementById('res-doses'),
+                resDosesSub: document.getElementById('res-doses-sub'),
+                syringeWarning: document.getElementById('syringe-warning'),
+                warningDetail: document.getElementById('warning-detail'),
+                svgSyringeCap: document.getElementById('svg-syringe-cap'),
+                svgFillPct: document.getElementById('svg-fill-pct'),
+                svgPenClicks: document.getElementById('svg-pen-clicks'),
+                syringeLiquid: document.getElementById('syringe-liquid'),
+                syringePlunger: document.getElementById('syringe-plunger-group'),
+                syringeTicks: document.getElementById('syringe-ticks'),
+                penDialStrip: document.getElementById('pen-dial-strip'),
+                penKnurlLines: document.getElementById('pen-knurl-lines'),
+                penPushButton: document.getElementById('pen-push-button'),
+                tableConcBadge: document.getElementById('table-conc-badge'),
+                refTableBody: document.getElementById('reference-table-body'),
+                btnTheme: document.getElementById('btn-theme'),
+                themeIcon: document.getElementById('theme-icon'),
+                themeLabel: document.getElementById('theme-label'),
+                btnReset: document.getElementById('btn-reset'),
+                btnCopy: document.getElementById('btn-copy-result'),
+                copyLabel: document.getElementById('copy-label'),
+            };
+
+            // Formatação numérica brasileira (vírgula decimal, sem zeros desnecessários)
+            function formatBR(num, maxDecimals = 2) {
+                if (!isFinite(num) || isNaN(num)) return '0';
+                return num.toLocaleString('pt-BR', {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: maxDecimals
+                });
+            }
+
+            // Converte qualquer valor (mg ou mcg) para mg
+            function toMg(value, unit) {
+                if (!value || value <= 0) return 0;
+                return unit === 'mcg' ? value / 1000 : value;
+            }
+
+            // Constrói a tira numérica giratória (0 a 60 UI) da caneta descartável
+            const PEN_MAX_UI = 60;
+            const DIAL_ROW_HEIGHT = 15;
+            const DIAL_CENTER_Y = 24;
+
+            function buildPenDialStrip() {
+                let markup = '';
+                for (let u = 0; u <= PEN_MAX_UI; u++) {
+                    const y = DIAL_CENTER_Y - (u * DIAL_ROW_HEIGHT);
+                    const isEven = u % 2 === 0;
+                    const isTen = u % 10 === 0;
+                    const tickW = isTen ? 8 : (isEven ? 6 : 3.5);
+                    const tickColor = isTen ? '#0284c7' : '#64748b';
+
+                    markup += `<line x1="305" y1="${y}" x2="${305 + tickW}" y2="${y}" stroke="${tickColor}" stroke-width="${isTen ? 1.5 : 1}" />`;
+                    markup += `<line x1="${355 - tickW}" y1="${y}" x2="355" y2="${y}" stroke="${tickColor}" stroke-width="${isTen ? 1.5 : 1}" />`;
+
+                    if (isEven || u % 5 === 0) {
+                        const fontSize = isTen ? '12' : '10.5';
+                        const fill = isTen ? '#0369a1' : '#0f172a';
+                        markup += `<text x="330" y="${y + 4}" text-anchor="middle" fill="${fill}" font-family="JetBrains Mono, monospace" font-size="${fontSize}" font-weight="800">${u}</text>`;
+                    } else {
+                        markup += `<text x="330" y="${y + 3}" text-anchor="middle" fill="#475569" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">${u}</text>`;
+                    }
+                }
+                els.penDialStrip.innerHTML = markup;
+            }
+
+            // Desenha as marcações graduadas na seringa SVG conforme capacidade (30, 50 ou 100 UI)
+            function renderSyringeScale(maxUI) {
+                const startX = 77;
+                const barrelWidth = 258; // Largura interna útil da escala
+                let stepMajor = 10;
+                let stepMinor = 2;
+
+                if (maxUI === 30) {
+                    stepMajor = 5;
+                    stepMinor = 1;
+                } else if (maxUI === 50) {
+                    stepMajor = 10;
+                    stepMinor = 1;
+                } else {
+                    stepMajor = 10;
+                    stepMinor = 2;
+                }
+
+                let svgMarkup = '';
+                for (let ui = 0; ui <= maxUI; ui += stepMinor) {
+                    const x = startX + (ui / maxUI) * barrelWidth;
+                    const isMajor = ui % stepMajor === 0;
+                    const isMid = !isMajor && (maxUI === 50 && ui % 5 === 0);
+
+                    const tickHeight = isMajor ? 11 : (isMid ? 8 : 5);
+                    const strokeColor = isMajor ? '#e2e8f0' : '#94a3b8';
+                    const strokeWidth = isMajor ? 1.5 : 1;
+
+                    svgMarkup += `<line x1="${x.toFixed(1)}" y1="11" x2="${x.toFixed(1)}" y2="${11 + tickHeight}" stroke="${strokeColor}" stroke-width="${strokeWidth}" />`;
+
+                    if (isMajor) {
+                        svgMarkup += `<text x="${x.toFixed(1)}" y="61" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">${ui}</text>`;
+                    }
+                }
+                svgMarkup += `<text x="${startX + barrelWidth + 14}" y="61" text-anchor="start" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">UI</text>`;
+                els.syringeTicks.innerHTML = svgMarkup;
+            }
+
+            // Atualiza visual da seringa e da caneta descartável
+            function updateSyringeVisual(uiRequired) {
+                const maxUI = state.syringeMaxUI;
+                const startX = 77;
+                const barrelWidth = 258;
+
+                els.svgSyringeCap.textContent = `${maxUI} UI`;
+
+                const clampedUI = Math.max(0, Math.min(uiRequired, maxUI));
+                const fillWidth = (clampedUI / maxUI) * barrelWidth;
+                const plungerX = startX + fillWidth;
+
+                els.syringeLiquid.setAttribute('width', fillWidth.toFixed(1));
+                els.syringePlunger.setAttribute('transform', `translate(${plungerX.toFixed(1)}, 0)`);
+
+                const pct = maxUI > 0 ? (uiRequired / maxUI) * 100 : 0;
+
+                if (uiRequired > maxUI) {
+                    els.syringeLiquid.setAttribute('fill', 'url(#liquidWarnGrad)');
+                    els.svgFillPct.textContent = `${formatBR(pct, 0)}% (Excede ${maxUI} UI)`;
+                    els.svgFillPct.className = 'font-mono text-amber-400 font-bold';
+                    els.syringeWarning.classList.remove('hidden');
+                    els.warningDetail.textContent = `A dose calculada (${formatBR(uiRequired, 1)} UI) ultrapassa o limite de ${maxUI} UI desta seringa. Selecione uma seringa maior ou utilize menos diluente.`;
+                } else {
+                    els.syringeLiquid.setAttribute('fill', 'url(#liquidGrad)');
+                    els.svgFillPct.textContent = `${formatBR(pct, 0)}% da capacidade`;
+                    els.svgFillPct.className = 'font-mono text-sky-400 font-semibold';
+                    els.syringeWarning.classList.add('hidden');
+                }
+
+                // Atualiza tambor giratório e cliques da caneta descartável de insulina (1 clique = 1 UI)
+                const clicks = Math.round(uiRequired);
+                const clampedPenUI = Math.max(0, Math.min(uiRequired, PEN_MAX_UI));
+                const dialY = clampedPenUI * DIAL_ROW_HEIGHT;
+                const knurlShift = (clampedPenUI % 8) * 1.3;
+                const buttonExtend = (clampedPenUI / PEN_MAX_UI) * 14;
+
+                els.penDialStrip.setAttribute('transform', `translate(0, ${dialY.toFixed(1)})`);
+                els.penKnurlLines.setAttribute('transform', `translate(0, ${knurlShift.toFixed(1)})`);
+                els.penPushButton.setAttribute('transform', `translate(${buttonExtend.toFixed(1)}, 0)`);
+
+                if (uiRequired > PEN_MAX_UI) {
+                    els.svgPenClicks.textContent = `${formatBR(uiRequired, 0)} UI (${clicks} cliques • >${PEN_MAX_UI})`;
+                    els.svgPenClicks.className = 'font-mono text-amber-400 font-bold';
+                } else {
+                    els.svgPenClicks.textContent = clicks === 1 ? '1 UI (1 clique)' : `${formatBR(uiRequired, 0)} UI (${clicks} cliques)`;
+                    els.svgPenClicks.className = 'font-mono text-sky-400 font-semibold';
+                }
+            }
+
+            // Atualiza tabela rápida de referência (5, 10, 20, 25, 50, 100 UI)
+            function updateReferenceTable(concMgPerMl) {
+                const uiMarks = [5, 10, 20, 25, 50, 100];
+                let rowsHtml = '';
+
+                uiMarks.forEach(ui => {
+                    const volMl = ui / 100;
+                    const doseMg = concMgPerMl * volMl;
+                    const doseMcg = doseMg * 1000;
+                    const isWithinSyringe = ui <= state.syringeMaxUI;
+
+                    rowsHtml += `
+                        <tr class="${isWithinSyringe ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400 dark:text-slate-600'} hover:bg-sky-50/60 dark:hover:bg-sky-500/10 transition">
+                            <td class="py-2 px-3 font-bold text-sky-600 dark:text-sky-400">${ui} UI</td>
+                            <td class="py-2 px-3">${formatBR(volMl, 2)} mL</td>
+                            <td class="py-2 px-3 font-semibold">${formatBR(doseMg, 3)} mg</td>
+                            <td class="py-2 px-3">${formatBR(doseMcg, 0)} mcg</td>
+                        </tr>
+                    `;
+                });
+
+                els.refTableBody.innerHTML = rowsHtml;
+            }
+
+            // Destaca botões de atalho ativos
+            function syncPresetHighlights() {
+                els.syringeBtns.forEach(btn => {
+                    const cap = Number(btn.dataset.syringe);
+                    if (cap === state.syringeMaxUI) {
+                        btn.className = 'syringe-btn active p-3 rounded-xl border-2 text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 bg-sky-50/90 dark:bg-sky-500/15 border-sky-500 shadow-sm shadow-sky-500/10';
+                        btn.children[0].className = 'text-base sm:text-lg font-extrabold text-sky-700 dark:text-sky-300';
+                    } else {
+                        btn.className = 'syringe-btn p-3 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 bg-slate-50 dark:bg-slate-900/70 border-slate-200 dark:border-slate-700/80 hover:border-sky-400';
+                        btn.children[0].className = 'text-base sm:text-lg font-extrabold text-slate-800 dark:text-white';
+                    }
+                });
+
+                els.presetVialBtns.forEach(btn => {
+                    const match = Number(btn.dataset.vial) === state.vialAmount && btn.dataset.unit === state.vialUnit;
+                    btn.className = match
+                        ? 'preset-vial px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-sky-500 text-white transition'
+                        : 'preset-vial px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition';
+                });
+
+                els.presetDiluentBtns.forEach(btn => {
+                    const match = Number(btn.dataset.diluent) === state.diluentMl;
+                    btn.className = match
+                        ? 'preset-diluent px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-sky-500 text-white transition'
+                        : 'preset-diluent px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition';
+                });
+
+                els.presetDoseBtns.forEach(btn => {
+                    const match = Number(btn.dataset.dose) === state.desiredDose && btn.dataset.unit === state.doseUnit;
+                    btn.className = match
+                        ? 'preset-dose px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-sky-500 text-white transition'
+                        : 'preset-dose px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800/90 dark:hover:bg-sky-500 text-slate-700 dark:text-slate-300 transition';
+                });
+            }
+
+            // Função principal de cálculo em tempo real
+            function calculateAll() {
+                try {
+                    const totalMg = toMg(state.vialAmount, state.vialUnit);
+                    const diluentMl = state.diluentMl > 0 ? state.diluentMl : 0;
+                    const doseMg = toMg(state.desiredDose, state.doseUnit);
+
+                    if (totalMg <= 0 || diluentMl <= 0) {
+                        els.resUi.textContent = '0';
+                        els.resMlSub.innerHTML = 'Preencha o frasco e o diluente';
+                        els.resMl.textContent = '0 mL';
+                        els.resConc.textContent = '0 mg/mL';
+                        els.resConcMcg.textContent = '0 mcg/mL';
+                        els.resDoses.textContent = '0 doses';
+                        els.resDosesSub.textContent = 'por frasco';
+                        els.tableConcBadge.textContent = '0 mg/mL';
+                        updateSyringeVisual(0);
+                        updateReferenceTable(0);
+                        syncPresetHighlights();
+                        return;
+                    }
+
+                    // Concentração em mg/mL e mcg/mL
+                    const concMgPerMl = totalMg / diluentMl;
+                    const concMcgPerMl = concMgPerMl * 1000;
+
+                    // Volume necessário em mL e conversão para UI (1 mL = 100 UI)
+                    const volumeMl = doseMg > 0 ? (doseMg / concMgPerMl) : 0;
+                    const unitsUI = volumeMl * 100;
+
+                    // Rendimento total de doses do frasco
+                    const totalDoses = doseMg > 0 ? (totalMg / doseMg) : 0;
+
+                    // Atualização da interface
+                    els.resUi.textContent = formatBR(unitsUI, 1);
+                    els.resMlSub.innerHTML = `Equivalente a <strong class="text-white">${formatBR(volumeMl, 3)} mL</strong>`;
+                    els.resMl.textContent = `${formatBR(volumeMl, 3)} mL`;
+
+                    els.resConc.textContent = `${formatBR(concMgPerMl, 2)} mg/mL`;
+                    els.resConcMcg.textContent = `${formatBR(concMcgPerMl, 0)} mcg/mL`;
+                    els.tableConcBadge.textContent = `${formatBR(concMgPerMl, 2)} mg/mL`;
+
+                    if (totalDoses > 0) {
+                        const fullDoses = Math.floor(totalDoses);
+                        els.resDoses.textContent = `${formatBR(totalDoses, 1)} doses`;
+                        els.resDosesSub.textContent = fullDoses === 1 ? '1 aplicação cheia' : `${fullDoses} aplicações cheias`;
+                    } else {
+                        els.resDoses.textContent = '—';
+                        els.resDosesSub.textContent = 'informe a dose';
+                    }
+
+                    updateSyringeVisual(unitsUI);
+                    updateReferenceTable(concMgPerMl);
+                    syncPresetHighlights();
+                } catch (err) {
+                    console.error('Erro no cálculo:', err);
+                }
+            }
+
+            // Listeners de entrada livre
+            els.vialAmount.addEventListener('input', (e) => {
+                state.vialAmount = parseFloat(e.target.value) || 0;
+                calculateAll();
+            });
+
+            els.vialUnit.addEventListener('change', (e) => {
+                state.vialUnit = e.target.value;
+                calculateAll();
+            });
+
+            els.diluentMl.addEventListener('input', (e) => {
+                state.diluentMl = parseFloat(e.target.value) || 0;
+                calculateAll();
+            });
+
+            els.desiredDose.addEventListener('input', (e) => {
+                state.desiredDose = parseFloat(e.target.value) || 0;
+                calculateAll();
+            });
+
+            els.doseUnit.addEventListener('change', (e) => {
+                state.doseUnit = e.target.value;
+                calculateAll();
+            });
+
+            // Listeners dos botões de seringa
+            els.syringeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.syringeMaxUI = Number(btn.dataset.syringe);
+                    renderSyringeScale(state.syringeMaxUI);
+                    calculateAll();
+                });
+            });
+
+            // Listeners dos atalhos de frasco
+            els.presetVialBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.vialAmount = Number(btn.dataset.vial);
+                    state.vialUnit = btn.dataset.unit;
+                    els.vialAmount.value = state.vialAmount;
+                    els.vialUnit.value = state.vialUnit;
+                    calculateAll();
+                });
+            });
+
+            // Listeners dos atalhos de diluente
+            els.presetDiluentBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.diluentMl = Number(btn.dataset.diluent);
+                    els.diluentMl.value = state.diluentMl;
+                    calculateAll();
+                });
+            });
+
+            // Listeners dos atalhos de dose
+            els.presetDoseBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.desiredDose = Number(btn.dataset.dose);
+                    state.doseUnit = btn.dataset.unit;
+                    els.desiredDose.value = state.desiredDose;
+                    els.doseUnit.value = state.doseUnit;
+                    calculateAll();
+                });
+            });
+
+            // Alternar tema Claro / Escuro
+            els.btnTheme.addEventListener('click', () => {
+                const html = document.documentElement;
+                const body = document.body;
+                const isDark = html.classList.contains('dark');
+
+                if (isDark) {
+                    html.classList.remove('dark');
+                    body.classList.remove('tech-bg-dark', 'text-slate-100');
+                    body.classList.add('tech-bg-light', 'text-slate-900');
+                    els.themeIcon.textContent = '🌙';
+                    els.themeLabel.textContent = 'Modo Escuro';
+                } else {
+                    html.classList.add('dark');
+                    body.classList.remove('tech-bg-light', 'text-slate-900');
+                    body.classList.add('tech-bg-dark', 'text-slate-100');
+                    els.themeIcon.textContent = '☀️';
+                    els.themeLabel.textContent = 'Modo Claro';
+                }
+            });
+
+            // Restaurar valores padrão
+            els.btnReset.addEventListener('click', () => {
+                state.syringeMaxUI = 100;
+                state.vialAmount = 15;
+                state.vialUnit = 'mg';
+                state.diluentMl = 3;
+                state.desiredDose = 2.5;
+                state.doseUnit = 'mg';
+
+                els.vialAmount.value = state.vialAmount;
+                els.vialUnit.value = state.vialUnit;
+                els.diluentMl.value = state.diluentMl;
+                els.desiredDose.value = state.desiredDose;
+                els.doseUnit.value = state.doseUnit;
+
+                renderSyringeScale(state.syringeMaxUI);
+                calculateAll();
+            });
+
+            // Copiar resumo do cálculo para área de transferência
+            els.btnCopy.addEventListener('click', () => {
+                const clicksCount = Math.round((toMg(state.desiredDose, state.doseUnit) / (toMg(state.vialAmount, state.vialUnit) / (state.diluentMl || 1))) * 100) || 0;
+                const summary = `GEN+ Reconstituição: Frasco ${formatBR(state.vialAmount, 2)} ${state.vialUnit} + ${formatBR(state.diluentMl, 2)} mL diluente | Dose ${formatBR(state.desiredDose, 3)} ${state.doseUnit} = ${els.resUi.textContent} UI / ${clicksCount} cliques (${els.resMl.textContent}) | Rendimento: ${els.resDoses.textContent}`;
+                const tempInput = document.createElement('textarea');
+                tempInput.value = summary;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    document.execCommand('copy');
+                    els.copyLabel.textContent = 'Copiado!';
+                    setTimeout(() => {
+                        els.copyLabel.textContent = 'Copiar';
+                    }, 2000);
+                } catch (e) {
+                    console.error('Falha ao copiar', e);
+                }
+                document.body.removeChild(tempInput);
+            });
+
+            // Inicialização
+            buildPenDialStrip();
+            renderSyringeScale(state.syringeMaxUI);
+            calculateAll();
+        })();
+    </script>
+</body>
+</html>
